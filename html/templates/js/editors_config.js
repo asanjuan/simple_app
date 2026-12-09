@@ -38,7 +38,7 @@ function load_tynyMce_full(cntrol, height) {
         h = null;
     }
 
-    tinymce.remove('#'+cntrol.id);
+    tinymce.remove('#' + cntrol.id);
     tinymce.init({
         target: cntrol,
         branding: false,
@@ -46,16 +46,17 @@ function load_tynyMce_full(cntrol, height) {
         width: "100%",
         license_key: 'gpl',
         // 1. Plugins: Elimina 'fullpage' si usas v6/v7 (ya no existe)
-        plugins: 'fullpagehtml fullscreen code table visualblocks advlist autolink lists link image charmap preview anchor',
+        plugins: 'fullpagehtml fullscreen pagebreak code table visualblocks advlist autolink lists link image charmap preview anchor',
 
         // 2. Permitir etiquetas estructurales (esto es la clave)
         valid_children: '+body[style],+body[script]',
-        extended_valid_elements: 'html,head,body,meta[charset|name|content],title,link[rel|href],style,script[src|type]',
-
+        extended_valid_elements: 'html,head,body,meta[charset|name|content],title,link[rel|href],style,script[type|src|charset|defer|async|language]',
+        custom_elements: 'script',
         // 3. Evitar que TinyMCE "limpie" el HTML inicial
         verify_html: false,
 
-        toolbar: 'undo redo copy cut paste blocks fontfamily fontsize forecolor backcolor | bold italic underline | table bullist numlist outdent indent | alignleft aligncenter alignright alignjustify link unlink image code',
+        toolbar: 'undo redo copy cut paste blocks fontfamily fontsize forecolor backcolor | bold italic underline | table bullist numlist outdent indent pagebreak | alignleft aligncenter alignright alignjustify link unlink image code',
+        pagebreak_separator: '<pagebreak />', // Ideal si usas mPDF
         table_default_attributes: {
             border: 0
         },
@@ -81,7 +82,7 @@ function load_tynyMce_simple(cntrol, height) {
         h = null;
     }
 
-    tinymce.remove('#'+cntrol.id);
+    tinymce.remove('#' + cntrol.id);
     tinymce.init({
         target: cntrol,
         height: h || 200,
@@ -117,7 +118,7 @@ function load_tynyMce_simple(cntrol, height) {
 }
 
 function load_TynyMCE_controls(root_obj) {
-    
+
     root_obj.querySelectorAll('textarea.richtext').forEach(cntrol => {
         load_tynyMce_full(cntrol, 500);
     });

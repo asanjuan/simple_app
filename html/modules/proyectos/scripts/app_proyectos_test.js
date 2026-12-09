@@ -10,5 +10,5 @@ function onload(){
 }
 
 function on_btnclick(){
-    abrirModal('./modules/ventas/code/codigo_barras.html','Lector de QR', 95,95);
+    abrirModal('./modules/masterdata/code/listado_codigo_barras.html','Listado', 95,95);
 }

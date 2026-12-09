@@ -1,6 +1,8 @@
 <?php
 
-
+/*
+Business Logic - Ventas
+*/
 class BL_Ventas {
     
     public static function getMapping_Quote2Order(){
@@ -92,6 +94,7 @@ class BL_Ventas {
 
     }
     
+    
     public static function Confirmar_Oferta($id_oferta){
         
         $map = BL_Ventas::getMapping_Quote2Order();
@@ -112,6 +115,7 @@ class BL_Ventas {
         
         
         $id_pedido = dbinsert("ventas_pedidos",$pedido);
+        $id_empresa = $pedido['id_empresa'];
         
         $lineas = query("Select * from ventas_ofertas_lineas where id_oferta = '$id_oferta'");
         
@@ -135,6 +139,7 @@ class BL_Ventas {
             $new_record['importe'] = ($pedido['total_neto']*$new_record['pct'])/100;
             $new_record['estado']='P';
             $new_record['status']= 1;
+            $new_record['id_empresa_hito'] = $id_empresa;
              $new_record['id_oferta']= $id_oferta;
              
             //$new_record['status']= 1;
@@ -177,6 +182,59 @@ class BL_Ventas {
             dbinsert("ventas_facturas_lineas",$new_record);
             
         }
+        
+    }
+    
+    
+    
+    public static function Facturar_Hito($id_hito){
+        
+        
+        $hito = dbgetbyid("ventas_hito_pedido",$id_hito);
+        SystemLog::info("Hito", json_encode($hito));
+        $pedido = dbgetbyid("ventas_pedidos", $hito['id_pedido']);
+        
+        $map = BL_Ventas::getMapping_Order2Invoice();
+        $factura = $map->cloneRecord($pedido);
+        $factura['codigo'] = nextSequence("ventas_facturas",date("Y"),$factura['id_empresa']);
+        
+        $hoy = new DateTime();
+	    $factura['fecha_factura'] = $hoy->format('Y-m-d');
+        $hoy->add(new DateInterval('P30D'));
+        $factura['vencimiento'] = $hoy->format('Y-m-d');
+        $factura['titulo'] .= " - #".$hito['orden']; 
+        $factura['status']= 1;
+        $factura['estado']= 0;
+        $factura['total_neto'] = $hito['importe'];
+        $factura['total_impuestos'] = $hito['importe']* $iva['porcentaje']/100;
+        $factura['importe_total'] =$factura['total_neto'] + $factura['total_impuestos'];
+
+        
+        SystemLog::info("factura", json_encode($factura));
+        $id_factura = dbinsert("ventas_facturas",$factura);
+        
+        $iva = query1("select * from impuestos where principal = 1");
+        
+            
+        $new_record['concepto'] = $hito['concepto'];
+        $new_record['precio'] = $hito['importe'];
+        $new_record['cantidad'] = 1;
+        $new_record['descuento'] = 0;
+        $new_record['impuesto'] = $iva['porcentaje'];
+        $new_record['total_neto'] = $hito['importe'];
+        
+        $new_record['total_impuestos'] = $hito['importe']* $iva['porcentaje']/100;
+        $new_record['total_linea'] =$new_record['total_neto'] + $new_record['total_impuestos'];
+        
+        $new_record['id_factura'] = $id_factura;
+        $new_record['status']= 1;
+        
+        SystemLog::info("ventas_facturas_lineas", json_encode($new_record));
+        dbinsert("ventas_facturas_lineas",$new_record);
+            
+        //actualizamos el número de factura en el Hito
+        $r = ['id' => $id_hito, 'id_factura' => $id_factura];
+        dbupdate("ventas_hito_pedido", $r);
         
     }
 }

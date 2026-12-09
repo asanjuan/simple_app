@@ -234,8 +234,12 @@ var MyApp = (function () {
         ui: {
             notify: function (message, type = "info") {
                 var notification = document.createElement("div");
-                notification.className = "message";
-                notification.innerText = message;
+                if(type === "error"){
+                    notification.className = "message-error";
+                }else{
+                    notification.className = "message";
+                }
+                notification.innerHTML = message;
 				var main_section = document.getElementById('main');
 				main_section.insertBefore(notification, main_section.firstChild);
 
@@ -286,20 +290,18 @@ var MyApp = (function () {
                     url += "&item=" + id;
                 }
                 if (modal === true){
-
-                    abrirModal(url+"&focusmode=true");
-                    
-                }else{
-                    let params = new URLSearchParams(window.location.search);
-                    let focusMode = params.get("focusmode") === "true";
-                    if (focusMode){
-                        window.location = url + "&focusmode=true";
-                    }else{
-                        window.location = url;
-                    }
-                    
+                    return abrirModal(url + "&focusmode=true");
                 }
-                
+
+                let params = new URLSearchParams(window.location.search);
+                let focusMode = params.get("focusmode") === "true";
+                if (focusMode){
+                    window.location = url + "&focusmode=true";
+                }else{
+                    window.location = url;
+                }
+
+                return undefined;
             }
         },
         /** Utilidades generales */

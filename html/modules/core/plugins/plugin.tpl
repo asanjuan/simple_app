@@ -25,5 +25,7 @@ class my_new_plugin extends PluginInterface {
 	
 	public function preDelete($item){ }
 	public function postDelete($item){ }
+	public function postTransition($item, $trans){}
+	public function preTransition($item, $trans) :  bool {}
 
 }

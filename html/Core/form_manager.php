@@ -32,6 +32,7 @@ class FormManager {
 			//establecemos todo como no requerido
 			foreach ($estructura as &$def_campo){
 				$def_campo["required"] = 0;
+				$def_campo["value"] = "";
 			}
 			unset($def_campo);
 		}

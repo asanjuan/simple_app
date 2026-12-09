@@ -217,7 +217,9 @@ function agregarListenersPaginacion(grid) {
 
 			let chk = item.querySelector("input[type=checkbox]");
 			if (event.ctrlKey) {
-				MyApp.ui.navigate(item.dataset.controller,item.dataset.id, true);
+				MyApp.ui.navigate(item.dataset.controller,item.dataset.id, true).then( () => {
+					cargarSubgrid(grid);
+				}) ;
 			}else{
 				let actual = chk.checked  ;
 				let allchecks = grid.querySelectorAll("input[type=checkbox]");

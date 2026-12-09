@@ -88,13 +88,30 @@ class ProcessDispatcher extends RestApi {
             //actualizamos el registro de la ejecución del proceso
             $run = EntityManager::GetProcessRun($id_proceso , $item);
             $trans = dbgetbyid("app_transiciones_proceso", $transition_id);
-            $run['id_fase'] = $trans['id_fase_fin'];
-            dbupdate("app_proceso_tramites", $run);
+            
 
             //ahora actualizamos el registro del formulario si es necesario
             $proc = EntityManager::GetProcess($id_proceso);
             $entity_name = $proc['entity'];
 
+            //validar pre-condiciones de transición
+            $this->loadPlugins($entity_name);
+            if (!$this->preTransition($item, $trans)){
+                $msg = "Fallo en pre-condiciones de transición";
+                if (count($this->errors)>0) {
+                    $msg = implode("<br>", $this->errors);
+                }
+                echo json_encode(array("success"=>false, "message"=>$msg));
+                
+                return;
+            }
+            
+            
+            //pasamos de fase
+            $run['id_fase'] = $trans['id_fase_fin'];
+            dbupdate("app_proceso_tramites", $run);
+
+            //SystemLog::info("transition","Iniciamos transición para item $item, transition $transition_id");
             //obtenemos la estructura de la entidad
             $estructura = EntityManager::GetEstructura($entity_name);
             $status_field = get_status_field($estructura);
@@ -112,11 +129,10 @@ class ProcessDispatcher extends RestApi {
             if ($proc['campo_entidad'] != ""){
                 $registro[$proc['campo_entidad']] = $fase_data['valor'];
             }
-            dump($registro);
+            //SystemLog::info("transition","Registro a actualizar: " . json_encode($registro));
             
             dbupdate( $proc['entity'], $registro);
             
-            $this->loadPlugins($entity_name);
             $this->postTransition($item, $trans);
 
             echo json_encode(array("success"=>true, "message"=>"Transición realizada con éxito"));

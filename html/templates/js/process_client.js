@@ -163,13 +163,19 @@ function transicion(proc, id_transicion) {
 		method: "POST",
 		body: JSON.stringify(filtro)
 	})
-		.then(response => response.text())
+		.then(response => response.json())
 		.then(data => {
             //debugger;
 			console.log(data);
 			debugger;
 			// Recargar el proceso para reflejar los cambios
-			reloadPage();
+			if (data.success){
+				reloadPage();
+			}else{
+				MyApp.ui.notify(data.message, "error");
+			}
+
+			
 
 		})
 		.catch(error => console.error('Error al cargar el proceso:', error));

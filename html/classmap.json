@@ -8,6 +8,7 @@
     "DomainDeployment": "\/Core\/deployment_controller.php",
     "ReportDeployment": "\/Core\/deployment_controller.php",
     "ProcessDeployment": "\/Core\/deployment_controller.php",
+    "PluginDeployment": "\/Core\/deployment_controller.php",
     "LoginManager": "\/Core\/loginmanager.php",
     "UserData": "\/Core\/loginmanager.php",
     "ProductsApi": "\/Core\/rest_api.php",

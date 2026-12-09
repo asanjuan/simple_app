@@ -66,7 +66,8 @@
 <div class="flex-expand">
 <iframe id="rpt_frame"
   style="transform-origin: top left;width:100%;height:100%;"
-  srcdoc='<?php echo $reportcontent ;  ?>'
+  
+  src="run_report.php?template_id=<?php echo $template_id; ?>&item=<?php echo $item; ?>"
 ></iframe>
 </div>
 </div>

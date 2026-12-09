@@ -340,8 +340,8 @@ class EntityManager {
 		
 	}
 
-	public static function GetReports($id_entity){
-		$data = query("SELECT * FROM app_report_templates btn where id_entity=".quote($id_entity));
+	public static function GetReports($id_entity, $place = 0){
+		$data = query("SELECT * FROM app_report_templates btn where id_entity=? and place=?", [$id_entity, $place]);
 
 		return $data;
 		

@@ -25,6 +25,8 @@ $grid_enabled = 1;
 
 $is_admin = SecurityManager::UserIsAdmin($_SESSION['userid']);
 $allowed = $is_admin;
+//le decimos los informes que tiene la entidad 
+$reports = EntityManager::GetReports($metadata['id'],1); //1 es para los informes de la lista, 0 para los informes de la ficha
 
 if (!$is_admin){
 	$perms = SecurityManager::GetEntityPermission($metadata['id'],$_SESSION['userid']);

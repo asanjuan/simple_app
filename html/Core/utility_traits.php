@@ -95,7 +95,15 @@ trait Plugin_list {
 			$plugin->postTransition($item, $trans);
 		}	
 	}
-	
+	public function preTransition($item, $trans) :  bool {
+
+		foreach ($this->plugins as $plugin){
+			if (!$plugin->preTransition($item, $trans)){
+				return false;
+			}
+		}	
+		return true;
+	}
 }
 
 

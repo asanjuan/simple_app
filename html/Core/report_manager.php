@@ -27,14 +27,29 @@ class TemplateEngine {
     }
 
     protected function processVariables($template) {
-        return preg_replace_callback('/{(\w+(\.\w+)?)(\|\w+)?}/', function ($matches) {
-            $keys = explode('.', $matches[1]);
+        return preg_replace_callback('/{(?:(\w+)\|)?(\w+(\.\w+)?)}/', function ($matches) {
+            $keys = explode('.', $matches[2]);
             $value = $this->data[$keys[0]] ?? '';
             
             if (isset($keys[1]) && is_array($value)) {
                 $value = $value[$keys[1]] ?? '';
             }
-            $value = $this->format_report_value($value);
+
+            if (!empty($matches[1])) {
+                switch( strtolower($matches[1])){
+                    case "num": $value = format_value($value); break;
+                    case "r2": $value = round($value,2); break;
+                    case "date":
+                        $date = new DateTime($value);
+                        $value = $date->format("d/m/Y");
+                        break;
+                    case "dt2":
+                        $date = new DateTime($value);
+                        $value = $date->format("d-m-Y");
+                        break;
+                }
+                
+            }
             
             return $value;
         }, $template);
@@ -73,20 +88,7 @@ class TemplateEngine {
         }, $template);
     }
 
-    function format_report_value($valor)
-    {
-        
-        if (is_numeric($valor) && is_float($valor+0) ) {
-            
-            $valor = number_format($valor, 2);
-        } elseif (is_numeric($valor)) {
-            
-            $valor = number_format($valor, 0);
-
-        } 
-        
-        return $valor;
-    }
+    
 }
 
 

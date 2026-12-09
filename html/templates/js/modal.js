@@ -183,44 +183,48 @@ nuevo formulario modal
  * @param {number} pct_ancho - Porcentaje de ancho del modal.
  */
 function abrirModal(url, titulo = 'Ventana', pct_alto = 95, pct_ancho = 95) {
-	let modalZIndex = 1000;
-	const overlay = document.createElement('div');
-	overlay.className = 'modal-overlay';
-	overlay.style.zIndex = modalZIndex++;
+	return new Promise((resolve) => {
+		let modalZIndex = 1000;
+		const overlay = document.createElement('div');
+		overlay.className = 'modal-overlay';
+		overlay.style.zIndex = modalZIndex++;
+		overlay._onClose = resolve;
 
-	const modal = document.createElement('div');
-	modal.className = 'modal-content-new';
-	modal.style.height = pct_alto + '%';
-	modal.style.width = pct_ancho + '%';
+		const modal = document.createElement('div');
+		modal.className = 'modal-content-new';
+		modal.style.height = pct_alto + '%';
+		modal.style.width = pct_ancho + '%';
 
-	const header = document.createElement('div');
-	header.className = 'modal-header';
-	header.innerHTML = `<span>${titulo}</span>`;
+		const header = document.createElement('div');
+		header.className = 'modal-header';
+		header.innerHTML = `<span>${titulo}</span>`;
 
-	const closeBtn = document.createElement('span');
-	closeBtn.className = 'modal-close';
-	closeBtn.innerHTML = '&times;';
-	closeBtn.onclick = () => cerrarModal(overlay);
+		const closeBtn = document.createElement('span');
+		closeBtn.className = 'modal-close';
+		closeBtn.innerHTML = '&times;';
+		closeBtn.onclick = () => cerrarModal(overlay);
 
-	header.appendChild(closeBtn);
+		header.appendChild(closeBtn);
 
-	const iframe = document.createElement('iframe');
-	iframe.className = 'modal-iframe';
-	iframe.src = url;
+		const iframe = document.createElement('iframe');
+		iframe.className = 'modal-iframe';
+		iframe.src = url;
 
-	modal.appendChild(header);
-	modal.appendChild(iframe);
-	overlay.appendChild(modal);
-	document.body.appendChild(overlay);
+		modal.appendChild(header);
+		modal.appendChild(iframe);
+		overlay.appendChild(modal);
+		document.body.appendChild(overlay);
 
-	// Mostrar con animación
-	setTimeout(() => overlay.classList.add('visible'), 10);
+		// Mostrar con animación
+		setTimeout(() => overlay.classList.add('visible'), 10);
 
-	// Cerrar al hacer clic fuera (opcional)
-/*	overlay.onclick = (e) => {
-		if (e.target === overlay) cerrarModal(overlay);
-	};
-*/
+		// Cerrar al hacer clic fuera (opcional)
+		/*
+		overlay.onclick = (e) => {
+			if (e.target === overlay) cerrarModal(overlay);
+		};
+		*/
+	});
 }
 
 /**
@@ -229,5 +233,11 @@ function abrirModal(url, titulo = 'Ventana', pct_alto = 95, pct_ancho = 95) {
  */
 function cerrarModal(overlay) {
   overlay.classList.remove('visible');
-  setTimeout(() => overlay.remove(), 200);
+  const onClose = overlay._onClose || null;
+  setTimeout(() => {
+    overlay.remove();
+    if (typeof onClose === 'function') {
+      onClose();
+    }
+  }, 200);
 }

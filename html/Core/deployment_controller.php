@@ -24,6 +24,7 @@ class DeploymentRegistry
         'app_dominios'  =>  ['class' => DomainDeployment::class, 'priority' => 3 ],
         'app_report_templates'  =>  ['class' => ReportDeployment::class, 'priority' => 4 ],
         'app_proceso_entidad'  =>  ['class' => ProcessDeployment::class, 'priority' => 5 ],
+        'app_plugins'   =>  ['class' => PluginDeployment::class, 'priority' => 6 ],
     ];
 
     public static function get(string $type): IDeploymentProvider
@@ -374,3 +375,28 @@ class ProcessDeployment  extends generic_deployment
 }
 
 
+class PluginDeployment  extends generic_deployment
+{
+
+    public function apply($json){
+        $datos = json_decode($json, true);
+        dbupsert($this->entityName, $datos);
+        
+
+        //obtenemos el modulo
+        $fichero = $datos['filename'];
+        $id_entity = $datos['id_entity'];
+        $metadata = EntityManager::GetEntityById($id_entity);
+        $module = EntityManager::GetModuleById($metadata['id_module']);
+        $filename = "modules/".$module['folder']."/plugins/".$fichero;
+        $directorio = "modules/".$module['folder']."/plugins/";
+    
+        if (!file_exists($directorio)){
+            mkdir($directorio, 0777, true);
+        }
+               
+        //publicamos el fichero
+        $f = file_put_contents($filename, $datos['code']);
+
+    }
+}
