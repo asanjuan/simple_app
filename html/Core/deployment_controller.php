@@ -188,12 +188,13 @@ class EntityDeployment extends generic_deployment
         
 		$dbColumns = self::getTableColumns($table);
         $ignore_columns = ['id', 'fecha_creacion', 'fecha_modificacion'];
+        $ignore_types = ['calc'];
 
 		foreach ($definition["columns"] as $column)
 		{
 			$name = $column["dbcolumn"];
 
-            if (in_array($name, $ignore_columns, true)){
+            if (in_array($name, $ignore_columns, true) || in_array($column['type'], $ignore_types, true)){
                 continue;
             }
 
