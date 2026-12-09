@@ -329,6 +329,7 @@ class EntityManager {
 			case "file": $val = "varchar(255)"; break;
 			case "decimal": $val = "decimal(18,4)"; break;
 			case "status": $val = "int"; break;
+			case "color": $val = "varchar(10)"; break;
 		}
 		return $val;
 	}
