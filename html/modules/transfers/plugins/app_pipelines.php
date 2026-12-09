@@ -11,7 +11,7 @@ class app_pipelines_plugin extends PluginInterface {
 	public function preDuplicate($item, &$datos){ }
 	public function postDuplicate($item, $new_item){ }
 	
-	public function customContent($item, $section){ 	}
+	public function customContent($item,$section){ 	}
 	
 	public function setDefaultValues(&$datos){  }
 	
@@ -29,6 +29,7 @@ class app_pipelines_plugin extends PluginInterface {
 	        
 	        
 			$solution = dbgetbyid("app_solutions",$id_solution);
+			SystemLog::info("solution","return: " . json_encode($solution));
 			sendToRemoteEnvironment("app_solutions", [$solution] , $id_environment);
 			
 			
@@ -55,6 +56,7 @@ function sendToRemoteEnvironment($entity, $records, $id_environment){
 	$headers = [];
 	$headers [] = "Apikey: " .$apikey ;
 	$respuesta = Http::post($remote['url'], $records, $headers);
+	SystemLog::info("sendToRemoteEnvironment","return: " . json_encode($respuesta));
     
 }
 

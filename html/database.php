@@ -119,26 +119,31 @@ function dbinsert($tabla, $datos, $verbatim = false){
 	
 	$campos = array_keys($datos);
 	$fields = ""; $params = "";
-	//var_dump($datos);
-
-					 
+				 
 	foreach($campos as $campo){		
-			$fields .= $campo.",";
+			$fields .= "`".$campo."`,";
 			$params .= ":".$campo.",";
-
 	}
 	
 	$fields = substr($fields, 0, -1);
+	//$fields = implode(",", $campos);
 	$params = substr($params, 0, -1);
-	
+
+
 	$sql = "INSERT INTO ".$tabla." (" . $fields .") VALUES (".$params.")";
+
 
 	$stmt = $conn->prepare($sql);
 	
-	if (__DEBUGSQL__) trace($sql);
+	if (__DEBUGSQL__){
+
+		trace($sql);
+
+	} 
 	
 	// Verifica si la consulta preparada es v�lida
 	if ($stmt) {
+		
 		// Vincular par�metros y ejecutar la consulta preparada
 		foreach($datos  as $campo => $val){
 				$stmt->bindValue( ":".$campo, $val  );

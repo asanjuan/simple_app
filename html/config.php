@@ -3,7 +3,7 @@
 $cypherKey = $_ENV['CYPHERKEY'] ?? 'key_sample';
 define('__CYPHERKEY__', $cypherKey);
 
-define( '__DEBUGSQL__', false);
+define( '__DEBUGSQL__', true);
 define( '__DEBUGREQUEST__', false);
 
 
