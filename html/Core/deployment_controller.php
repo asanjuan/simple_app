@@ -150,6 +150,9 @@ class EntityDeployment extends generic_deployment
 
         self::deployEntity($record);
         
+        foreach($record["views"] as $element){
+            dbupsert("app_views", $element);
+        }
         foreach($record["forms"] as $element){
             dbupsert("app_forms", $element);
         }
